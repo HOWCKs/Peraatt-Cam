@@ -67,17 +67,19 @@ jobs:
       - name: Collect artifacts
         shell: bash
         run: |
-          mkdir -p dist
-          DEBUG_APK=$(find app/build/outputs/apk -name '*debug*.apk' -print -quit)
-          RELEASE_APK=$(find app/build/outputs/apk -name '*release*.apk' -print -quit)
-          echo "DEBUG_APK=$DEBUG_APK"
-          echo "RELEASE_APK=$RELEASE_APK"
-          [ -n "$DEBUG_APK" ] && cp "$DEBUG_APK" "dist/peraatt-cam-${{ github.ref_name }}-debug.apk"
-          [ -n "$RELEASE_APK" ] && cp "$RELEASE_APK" "dist/peraatt-cam-${{ github.ref_name }}-release.apk"
-          ls -la dist/
-          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-          cat dist/SHA256SUMS.txt
-        2>&1 | tee ci-collect.log
+          {
+            mkdir -p dist
+            DEBUG_APK=$(find app/build/outputs/apk -name '*debug*.apk' -print -quit)
+            RELEASE_APK=$(find app/build/outputs/apk -name '*release*.apk' -print -quit)
+            echo "DEBUG_APK=$DEBUG_APK"
+            echo "RELEASE_APK=$RELEASE_APK"
+            [ -n "$DEBUG_APK" ] && cp "$DEBUG_APK" "dist/peraatt-cam-${{ github.ref_name }}-debug.apk"
+            [ -n "$RELEASE_APK" ] && cp "$RELEASE_APK" "dist/peraatt-cam-${{ github.ref_name }}-release.apk"
+            ls -la dist/
+            (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+            cat dist/SHA256SUMS.txt
+          } > ci-collect.log 2>&1
+          cat ci-collect.log
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -128,7 +130,7 @@ jobs:
             echo '```'
             grep -h -E '(FAILED|AssertionError|ComparisonFailure|expected:|Exception in|at com\.howcks)' ci-test.log 2>/dev/null | head -80 || true
             echo '```'
-            for f in ci-sdk.log ci-debug.log ci-release.log ci-test.log; do
+            for f in ci-sdk.log ci-debug.log ci-release.log ci-test.log ci-collect.log; do
               if [ -f "$f" ]; then
                 echo "### $f (last 80 lines)"
                 echo '```'
