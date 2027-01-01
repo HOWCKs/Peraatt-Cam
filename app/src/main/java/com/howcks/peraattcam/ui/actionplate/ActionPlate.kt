@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -115,7 +115,8 @@ fun ActionPlate(
                 val cw = size.width
                 val ch = size.height
                 val outer = Path().apply {
-                    addRoundRect(Rect(0f, 0f, cw, ch), CornerRadius(cw * 0.036f))
+                    val r = cw * 0.036f
+                    addRoundRect(RoundRect(0f, 0f, cw, ch, CornerRadius(r), CornerRadius(r), CornerRadius(r), CornerRadius(r)))
                 }
                 clipPath(outer) {
                     drawRect(PlateDesign.BandTop, size = Size(cw, ch))
@@ -240,10 +241,10 @@ fun ActionPlate(
                     drawCircle(PlateDesign.ShutterFill, radius = shR, center = Offset(shCx, shCy))
                     if (recording) {
                         drawCircle(
-                            Color.Transparent,
+                            PlateDesign.Danger,
                             radius = shR - cw * 0.008f,
                             center = Offset(shCx, shCy),
-                            style = Stroke(width = cw * 0.006f, color = PlateDesign.Danger)
+                            style = Stroke(width = cw * 0.006f)
                         )
                     }
                 }
@@ -387,7 +388,7 @@ fun ActionPlate(
                     style = technicalStyle((24f * s).sp, FontWeight.Bold, PlateDesign.SkOrange)
                 )
                 Image(
-                    bitmap = rememberSkCameraGlyph(),
+                    bitmap = rememberSkCameraGlyph().asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
                         .size(w * 0.032f)
@@ -408,7 +409,7 @@ fun ActionPlate(
                 modes.forEachIndexed { idx, mode ->
                     val selected = settings.exposureMode == mode
                     val disabled = mode == ExposureUiMode.M && capabilities?.manualExposure == false
-                    val labelX = (idx - 1) * (w * 0.044f)
+                    val labelX = (w * 0.044f) * (idx - 1)
                     Box(
                         modifier = Modifier
                             .size(w * 0.044f)

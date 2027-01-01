@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.ImageFormat
 import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CaptureFailure
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraConstrainedHighSpeedCaptureSession
 import android.hardware.camera2.CameraDevice
@@ -140,10 +141,10 @@ class CameraController(private val context: Context) {
         val videoProfiles = videoQualities.mapNotNull { (q, label) ->
             if (!CamcorderProfile.hasProfile(lensId.toIntOrNull() ?: 0, q)) return@mapNotNull null
             val p = runCatching { CamcorderProfile.get(lensId.toIntOrNull() ?: 0, q) }.getOrNull() ?: return@mapNotNull null
-            val size = Size(p.videoWidth, p.videoHeight)
+            val size = Size(p.videoFrameWidth, p.videoFrameHeight)
             val supported = map?.getOutputSizes(SurfaceTexture::class.java)?.any { it.width >= size.width && it.height >= size.height } ?: true
             if (!supported) return@mapNotNull null
-            VideoProfile("$label ${p.videoFrameRate}", p.videoWidth, p.videoHeight, p.videoFrameRate, q)
+            VideoProfile("$label ${p.videoFrameRate}", p.videoFrameWidth, p.videoFrameHeight, p.videoFrameRate, q)
         }.distinctBy { "${it.width}x${it.height}@${it.fps}" }
 
         return Capabilities(
@@ -307,9 +308,6 @@ class CameraController(private val context: Context) {
                         if (c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_MODES)?.contains(ae) == true) ae
                         else CaptureRequest.CONTROL_AE_MODE_ON)
                     builder.set(CaptureRequest.CONTROL_AE_LOCK, false)
-                    builder.set(CaptureRequest.CONTROL_AFLASH_MODE,
-                        if (settings.flashMode == FlashUiMode.TORCH) CaptureRequest.FLASH_MODE_TORCH
-                        else CaptureRequest.FLASH_MODE_OFF)
                 }
                 ExposureUiMode.M -> {
                     if (caps.manualExposure) {
@@ -317,7 +315,6 @@ class CameraController(private val context: Context) {
                         builder.set(CaptureRequest.SENSOR_SENSITIVITY, settings.manualIso)
                         builder.set(CaptureRequest.SENSOR_EXPOSURE_TIME, settings.manualShutterNs)
                         builder.set(CaptureRequest.SENSOR_FRAME_DURATION, 33_333_333L)
-                        builder.set(CaptureRequest.CONTROL_AFLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                     } else {
                         builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
                     }
@@ -327,7 +324,6 @@ class CameraController(private val context: Context) {
                     builder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
                     builder.set(CaptureRequest.CONTROL_AE_LOCK, true)
                     builder.set(CaptureRequest.CONTROL_AWB_LOCK, true)
-                    builder.set(CaptureRequest.CONTROL_AFLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                 }
             }
 
@@ -348,7 +344,7 @@ class CameraController(private val context: Context) {
         handler.post {
             val builder = sessionBuilder ?: return@post
             val c = characteristics(currentLensId ?: return@post) ?: return@post
-            val active = c.get(CameraCharacteristics.SCALER_ACTIVE_ARRAY_SIZE) ?: return@post
+            val active = c.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE) ?: return@post
             val x = (active.left + normX * active.width()).roundToInt()
             val y = (active.top + normY * active.height()).roundToInt()
             val half = (minOf(active.width(), active.height()) * 0.08f).roundToInt().coerceAtLeast(1)
@@ -390,10 +386,14 @@ class CameraController(private val context: Context) {
                 } else {
                     set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON)
                 }
-                val flash = if (settings.flashMode == FlashUiMode.ON ||
-                    (settings.flashMode == FlashUiMode.AUTO && capabilities(currentLensId ?: "")?.flashAvailable == true))
-                    CaptureRequest.FLASH_MODE_SINGLE else CaptureRequest.FLASH_MODE_OFF
-                set(CaptureRequest.CONTROL_AFLASH_MODE, flash)
+                val flash = when (settings.flashMode) {
+                    FlashUiMode.TORCH -> CaptureRequest.FLASH_MODE_TORCH
+                    FlashUiMode.ON -> CaptureRequest.FLASH_MODE_SINGLE
+                    FlashUiMode.AUTO -> if (capabilities(currentLensId ?: "")?.flashAvailable == true)
+                        CaptureRequest.FLASH_MODE_SINGLE else CaptureRequest.FLASH_MODE_OFF
+                    else -> CaptureRequest.FLASH_MODE_OFF
+                }
+                set(CaptureRequest.FLASH_MODE, flash)
                 if (caps.zoomRange.upper > 1f) {
                     set(CaptureRequest.CONTROL_ZOOM_RATIO,
                         settings.zoomRatio.coerceIn(caps.zoomRange.lower, caps.zoomRange.upper))

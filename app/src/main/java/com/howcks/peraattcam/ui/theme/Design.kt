@@ -42,11 +42,11 @@ object PlateDesign {
     val AccentSilver = Color(0xFFD8D6D2)
 }
 
-fun technicalStyle(size: TextUnit, weight: FontWeight = FontWeight.Light, color: Color = PlateDesign.Readout): TextStyle =
+fun technicalStyle(size: TextUnit, fontWeight: FontWeight = FontWeight.Light, color: Color = PlateDesign.Readout): TextStyle =
     TextStyle(
         color = color,
         fontSize = size,
-        fontWeight = weight,
+        fontWeight = fontWeight,
         letterSpacing = (size.value * 0.02f).sp,
         lineHeight = size * 1.1f,
         lineHeightStyle = LineHeightStyle(

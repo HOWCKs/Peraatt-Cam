@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.howcks.peraattcam.AppRoute
 import com.howcks.peraattcam.camera.CameraController
 import com.howcks.peraattcam.data.AppSettings
 import com.howcks.peraattcam.data.CaptureUiMode
@@ -191,9 +192,9 @@ fun CameraScreen(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    HudButton("LUT") { onOpenScreen(AppRoute.LUTS) }
-                    HudButton("GAL") { onOpenScreen(AppRoute.GALLERY) }
-                    HudButton("SET") { onOpenScreen(AppRoute.SETTINGS) }
+                    HudButton("LUT") { onOpenScreen(AppRoute.Luts) }
+                    HudButton("GAL") { onOpenScreen(AppRoute.Gallery) }
+                    HudButton("SET") { onOpenScreen(AppRoute.Settings) }
                 }
             }
         }
@@ -278,7 +279,7 @@ fun CameraScreen(
                     }
                 },
                 onLensClick = { onOpenMenu(OverlayMenu.LENSES) },
-                onThumbnailClick = { onOpenScreen(AppRoute.GALLERY) }
+                onThumbnailClick = { onOpenScreen(AppRoute.Gallery) }
             )
             Spacer(Modifier.height(2.dp))
             Text(
