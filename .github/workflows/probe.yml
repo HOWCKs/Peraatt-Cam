@@ -1,0 +1,14 @@
+name: Environment probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect toolchain
+        run: |
+          echo "JAVA:"; java -version 2>&1
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          echo "PLATFORMS:"; ls -1 "$ANDROID_HOME/platforms" 2>/dev/null || true
+          echo "BUILD TOOLS:"; ls -1 "$ANDROID_HOME/build-tools" 2>/dev/null || true
+          echo "CMDLINE:"; ls -1 "$ANDROID_HOME/cmdline-tools" 2>/dev/null || true
+          echo "GRADLE:"; gradle --version 2>&1 | head -8 || true
