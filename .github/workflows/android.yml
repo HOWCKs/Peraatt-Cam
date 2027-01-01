@@ -113,11 +113,15 @@ jobs:
           {
             echo "Build failed: $RUN_URL"
             echo
+            echo "### Compiler / task errors"
+            echo '```'
+            grep -h -E '^(e: |> Task .* FAILED|FAILURE:|Execution failed|What went wrong|error:)' ci-*.log 2>/dev/null | head -120 || true
+            echo '```'
             for f in ci-sdk.log ci-debug.log ci-release.log ci-test.log; do
               if [ -f "$f" ]; then
-                echo "### $f (last 200 lines)"
+                echo "### $f (last 80 lines)"
                 echo '```'
-                tail -n 200 "$f"
+                tail -n 80 "$f"
                 echo '```'
               fi
             done
