@@ -31,14 +31,18 @@ jobs:
       - name: Install Android platform 35 and build-tools
         shell: bash
         run: |
-          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find "$ANDROID_HOME" -name sdkmanager -type f | head -1)"
-          fi
-          echo "SDKMANAGER=$SDKMANAGER"
-          yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          set -o pipefail
+          (
+            export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            ls -la "$ANDROID_HOME" || true
+            SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            if [ ! -x "$SDKMANAGER" ]; then
+              SDKMANAGER="$(find "$ANDROID_HOME" -name sdkmanager -type f | head -1)"
+            fi
+            echo "SDKMANAGER=$SDKMANAGER"
+            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          ) 2>&1 | tee ci-sdk.log
 
       - name: Gradle cache
         uses: actions/cache@v4
@@ -110,7 +114,7 @@ jobs:
           {
             echo "Build failed: $RUN_URL"
             echo
-            for f in ci-debug.log ci-release.log ci-test.log; do
+            for f in ci-sdk.log ci-debug.log ci-release.log ci-test.log; do
               if [ -f "$f" ]; then
                 echo "### $f (last 200 lines)"
                 echo '```'
