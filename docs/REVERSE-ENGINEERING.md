@@ -160,3 +160,4 @@ Stack **same/similar**: Kotlin + Jetpack Compose + Camera2 + MediaRecorder + Sha
 Firebase Analytics/Ads, monitor remoto Wi‑Fi, teleprompter, SSD externo, presets XMP
 proprietários e LUTs licenciadas do Rabbit Cam. São recursos de escopo posterior,
 documentados em `docs/ROADMAP.md`.
+# ci trigger
