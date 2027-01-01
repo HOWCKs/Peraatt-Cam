@@ -31,7 +31,6 @@ jobs:
       - name: Install Android platform 35 and build-tools
         shell: bash
         run: |
-          set -o pipefail
           (
             export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
             echo "ANDROID_HOME=$ANDROID_HOME"
@@ -41,7 +40,7 @@ jobs:
               SDKMANAGER="$(find "$ANDROID_HOME" -name sdkmanager -type f | head -1)"
             fi
             echo "SDKMANAGER=$SDKMANAGER"
-            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" < <(yes)
           ) 2>&1 | tee ci-sdk.log
 
       - name: Gradle cache
