@@ -1,5 +1,8 @@
 name: Environment probe
-on: workflow_dispatch
+on:
+  push:
+    branches: ['arena/**']
+  workflow_dispatch:
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -11,4 +14,3 @@ jobs:
           echo "PLATFORMS:"; ls -1 "$ANDROID_HOME/platforms" 2>/dev/null || true
           echo "BUILD TOOLS:"; ls -1 "$ANDROID_HOME/build-tools" 2>/dev/null || true
           echo "CMDLINE:"; ls -1 "$ANDROID_HOME/cmdline-tools" 2>/dev/null || true
-          echo "GRADLE:"; gradle --version 2>&1 | head -8 || true
