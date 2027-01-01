@@ -117,6 +117,11 @@ jobs:
             echo '```'
             grep -h -E '^(e: |> Task .* FAILED|FAILURE:|Execution failed|What went wrong|error:)' ci-*.log 2>/dev/null | head -120 || true
             echo '```'
+            echo
+            echo "### Test failures"
+            echo '```'
+            grep -h -E '(FAILED|AssertionError|ComparisonFailure|expected:|Exception in|at com\.howcks)' ci-test.log 2>/dev/null | head -80 || true
+            echo '```'
             for f in ci-sdk.log ci-debug.log ci-release.log ci-test.log; do
               if [ -f "$f" ]; then
                 echo "### $f (last 80 lines)"

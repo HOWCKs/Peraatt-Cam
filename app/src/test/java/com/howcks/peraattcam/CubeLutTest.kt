@@ -61,7 +61,7 @@ class CubeLutTest {
     @Test
     fun formatsRealTelemetry() {
         assertEquals("1/125", CameraFormatting.shutter(8_000_000L))
-        assertEquals("1/12k", CameraFormatting.shutter(83_333_333L))
+        assertEquals("1/12k", CameraFormatting.shutter(83_333L))
         assertEquals("2.0s", CameraFormatting.shutter(2_000_000_000L))
         assertEquals("--", CameraFormatting.shutter(0L))
         assertEquals("0.0", CameraFormatting.ev(0f))

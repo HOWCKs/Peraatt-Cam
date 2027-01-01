@@ -11,7 +11,7 @@ object CameraFormatting {
         return when {
             seconds >= 1.0 -> String.format(Locale.US, "%.1fs", seconds)
             else -> {
-                val denom = (1_000_000_000.0 / seconds).roundToInt()
+                val denom = (1.0 / seconds).roundToInt()
                 if (denom >= 1000) "1/${(denom / 1000.0).roundToInt()}k"
                 else "1/$denom"
             }
