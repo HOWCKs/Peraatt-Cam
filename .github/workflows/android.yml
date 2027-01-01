@@ -28,16 +28,16 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform 35 and build-tools
         shell: bash
         run: |
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="$(find "$ANDROID_HOME" -name sdkmanager -type f | head -1)"
           fi
+          echo "SDKMANAGER=$SDKMANAGER"
           yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Gradle cache
@@ -121,4 +121,4 @@ jobs:
           } > /tmp/diag.md
           gh issue create --repo "${{ github.repository }}" \
             --title "CI diagnostic: ${{ github.ref_name }} (run ${{ github.run_id }})" \
-            --label "ci-diagnostic" --body-file /tmp/diag.md || true
+            --body-file /tmp/diag.md || true
