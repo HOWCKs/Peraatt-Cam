@@ -67,14 +67,15 @@ jobs:
       - name: Collect artifacts
         shell: bash
         run: |
+          REF_NAME=$(echo "${{ github.ref_name }}" | tr '/' '-')
           {
             mkdir -p dist
             DEBUG_APK=$(find app/build/outputs/apk -name '*debug*.apk' -print -quit)
             RELEASE_APK=$(find app/build/outputs/apk -name '*release*.apk' -print -quit)
             echo "DEBUG_APK=$DEBUG_APK"
             echo "RELEASE_APK=$RELEASE_APK"
-            [ -n "$DEBUG_APK" ] && cp "$DEBUG_APK" "dist/peraatt-cam-${{ github.ref_name }}-debug.apk"
-            [ -n "$RELEASE_APK" ] && cp "$RELEASE_APK" "dist/peraatt-cam-${{ github.ref_name }}-release.apk"
+            [ -n "$DEBUG_APK" ] && cp "$DEBUG_APK" "dist/peraatt-cam-${REF_NAME}-debug.apk"
+            [ -n "$RELEASE_APK" ] && cp "$RELEASE_APK" "dist/peraatt-cam-${REF_NAME}-release.apk"
             ls -la dist/
             (cd dist && sha256sum *.apk > SHA256SUMS.txt)
             cat dist/SHA256SUMS.txt
