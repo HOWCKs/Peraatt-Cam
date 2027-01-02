@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "com.howcks.peraattcam"
-        minSdk = 32
+        minSdk = 24
         targetSdk = 35
         versionCode = 100_000 + versionBuild
         versionName = "$versionMajor.$versionMinor.$versionPatch"
